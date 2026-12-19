@@ -2,12 +2,12 @@
 set -euo pipefail
 unset CDPATH
 cd "$(dirname "$0")"
-archive="sdk/${SDK_FILE:-sysroot.tar.zst}"
+archive="sysroots/${SDK_FILE:-sysroot.tar.zst}"
 if [[ $# != 1 && $# != 2 ]]; then
     echo "Usage: $0 [user@linux-host] /absolute/path/to/arm64/sysroot" >&2
     exit 1
 fi
-mkdir -p sdk
+mkdir -p sysroots
 temp=$(mktemp "$archive.part.XXXXXX")
 trap 'rm -f "$temp" "$temp.sha256"' EXIT
 if [[ $# == 2 ]]; then

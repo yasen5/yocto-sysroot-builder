@@ -7,7 +7,7 @@ RUN mkdir -p "$WORK" && chown ubuntu:ubuntu "$WORK"
 USER ubuntu
 WORKDIR $WORK
 ARG SDK_FILE=sysroot.tar.zst
-RUN --mount=type=bind,source=sdk/${SDK_FILE},target=sdk.tar.zst \
+RUN --mount=type=bind,source=sysroots/${SDK_FILE},target=sdk.tar.zst \
     tar --zstd -xf sdk.tar.zst --no-same-owner --exclude='*/.debug' sysroot
 RUN --mount=type=bind,source=sdk/gtest.tar.gz,target=gtest.tar.gz \
     --mount=type=bind,source=sdk/ix.tar.gz,target=ix.tar.gz \
