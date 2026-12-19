@@ -6,4 +6,6 @@ sdk/*
 !scripts/
 !sdk/gtest.tar.gz
 !sdk/ix.tar.gz
-!sdk/*.tar.zst
+!sysroots/
+sysroots/*
+!sysroots/*.tar.zst

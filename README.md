@@ -27,8 +27,8 @@ cd sysroot-builder
 ```
 
 You can also clone this repository independently. Keep the sysroot archive
-compressed until Docker extracts it on Linux, where case-sensitive filenames
-and symbolic links are preserved.
+compressed in the local `sysroots/` directory until Docker extracts it on
+Linux, where case-sensitive filenames and symbolic links are preserved.
 
 ## 2. Build and install the official Yocto SDK
 
@@ -47,13 +47,14 @@ For the current Orin SDK, from the Yocto repository root on x86-64 Linux:
 
 ```sh
 bash build/tmp/deploy/sdk/tegrademo-glibc-x86_64-demo-image-full-aarch64-p3768-0000-p3767-0001-toolchain-6.2+snapshot.sh \
-  -y -d "$HOME/yocto-sdk/cos"
+  -y -d "$PWD/sysroots/cos"
 ```
 
 Use an empty destination for each SDK release. The installed ARM64 target
-sysroot is `$HOME/yocto-sdk/cos/sysroots/aarch64-oe4t-linux`. Supply that
-directory in the next step. The SDK's host sysroot and installer are useful
-for cross-compiling on Linux but are unnecessary for the Docker builder.
+sysroot is `sysroots/cos/sysroots/aarch64-oe4t-linux` relative to the Yocto
+repository root. Supply its absolute path in the next step. The SDK's host
+sysroot and installer are useful for cross-compiling on Linux but are
+unnecessary for the Docker builder.
 
 The target sysroot must contain matching runtime libraries and development
 files, including libc, CUDA with ARM64 nvcc, OpenCV CUDA modules, TensorRT,
@@ -67,31 +68,35 @@ From the builder directory on the development machine, import an installed
 target sysroot from Linux over SSH.
 
 ```sh
-./import-sysroot.sh user@build-host /home/user/yocto-sdk/cos/sysroots/aarch64-oe4t-linux
+./import-sysroot.sh user@build-host /path/to/yocto/sysroots/cos/sysroots/aarch64-oe4t-linux
 ```
 
-If Docker and the installed SDK are on the same Linux machine, use:
+If Docker and the installed SDK are on the same Linux machine, from the
+builder submodule use:
 
 ```sh
-./import-sysroot.sh /home/user/yocto-sdk/cos/sysroots/aarch64-oe4t-linux
+./import-sysroot.sh "$(realpath ../sysroots/cos/sysroots/aarch64-oe4t-linux)"
 ```
 
-The import streams the target sysroot into `sdk/sysroot.tar.zst` and writes
-its SHA-256 checksum. It preserves hard links, symbolic links and case,
-including nested libraries and headers. The target sudo executable is
+The import streams the target sysroot into the builder's local
+`sysroots/sysroot.tar.zst` and writes its SHA-256 checksum. It
+preserves hard links, symbolic links and case, including nested libraries
+and headers. The target sudo executable is
 omitted because it is unnecessary for compilation and may be unreadable
 to the SDK owner. A failed import leaves the previous archive available.
 
 To retain multiple releases, choose an archive filename with `SDK_FILE`:
 
 ```sh
-SDK_FILE=yocto-20261219.tar.zst ./import-sysroot.sh user@build-host /path/to/sysroots/aarch64-oe4t-linux
+SDK_FILE=yocto-20261219.tar.zst ./import-sysroot.sh user@build-host /path/to/yocto/sysroots/cos/sysroots/aarch64-oe4t-linux
 SDK_FILE=yocto-20261219.tar.zst ./build-image.sh
 ```
 
 Alternatively, copy an already imported archive and its accompanying
-`.sha256` file into `sdk/`. The archive must contain a top-level
-`sysroot/` directory. The checksum file's first field is the SHA-256 digest.
+`.sha256` file into `sysroots/`. If upgrading from an older builder, move existing
+sysroot archives and their accompanying checksums from `sdk/` into
+`sysroots/`. The archive must contain a top-level `sysroot/` directory. The
+checksum file's first field is the SHA-256 digest.
 The remaining fields are ignored, so the archive and checksum can be renamed
 together.
 
