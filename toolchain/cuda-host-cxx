@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+target_sysroot=$(realpath "$(dirname "$0")/../sysroot")
+exec /usr/bin/aarch64-linux-gnu-g++ \
+  "--sysroot=$target_sysroot" "-B$target_sysroot/usr/lib/" \
+  "-L$target_sysroot/usr/lib" "-Wl,-rpath-link,$target_sysroot/usr/lib" \
+  -Wno-psabi "$@"

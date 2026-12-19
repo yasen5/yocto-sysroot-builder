@@ -1,0 +1,23 @@
+#!/bin/bash
+set -euo pipefail
+unset CDPATH
+cd "$(dirname "$0")"
+archive="sdk/${SDK_FILE:-sysroot.tar.zst}"
+if [[ $# != 1 && $# != 2 ]]; then
+    echo "Usage: $0 [user@linux-host] /absolute/path/to/arm64/sysroot" >&2
+    exit 1
+fi
+mkdir -p sdk
+temp=$(mktemp "$archive.part.XXXXXX")
+trap 'rm -f "$temp" "$temp.sha256"' EXIT
+if [[ $# == 2 ]]; then
+    printf -v command 'bash -s -- %q' "$2"
+    ssh "$1" "$command" < pack-sysroot.sh > "$temp"
+else
+    bash pack-sysroot.sh "$1" > "$temp"
+fi
+digest=$(shasum -a 256 "$temp")
+printf '%s  %s\n' "${digest%% *}" "$archive" > "$temp.sha256"
+mv "$temp" "$archive"
+mv "$temp.sha256" "$archive.sha256"
+echo "Imported $archive"

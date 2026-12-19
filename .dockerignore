@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!sdk/
+sdk/*
+!toolchain/
+!scripts/
+!sdk/gtest.tar.gz
+!sdk/ix.tar.gz
+!sdk/*.tar.zst

@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+SYSROOT=$(realpath "$(dirname "$0")/../sysroot")
+CUDA_ROOT=$("$(dirname "$0")/cuda-root")
+LIBRARY_PATH="$SYSROOT/usr/lib:$CUDA_ROOT/lib"
+for path in "$SYSROOT"/opt/nvidia/vpi*/lib/aarch64-linux-gnu; do
+    if [[ -d "$path" ]]; then LIBRARY_PATH="$LIBRARY_PATH:$path"; fi
+done
+exec "$SYSROOT/usr/lib/ld-linux-aarch64.so.1" --inhibit-cache --library-path "$LIBRARY_PATH" "$@"

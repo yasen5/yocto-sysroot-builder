@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+sysroot=$(realpath "$(dirname "$0")/../sysroot")
+if [[ -x "$sysroot/usr/local/cuda/bin/nvcc" ]]; then
+    printf '%s\n' "$sysroot/usr/local/cuda"
+    exit 0
+fi
+shopt -s nullglob
+compilers=("$sysroot"/usr/local/cuda-*/bin/nvcc)
+if (( ${#compilers[@]} != 1 )); then
+    echo "Expected one CUDA toolkit in $sysroot/usr/local" >&2
+    exit 1
+fi
+printf '%s\n' "${compilers[0]%/bin/nvcc}"
