@@ -4,11 +4,12 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     openssh-client rsync unzip xz-utils zstd zsh && rm -rf /var/lib/apt/lists/*
 ARG WORK=/workspace
 RUN mkdir -p "$WORK" && chown ubuntu:ubuntu "$WORK"
-USER ubuntu
 WORKDIR $WORK
 ARG SDK_FILE=sysroot.tar.zst
+# Open the private mktemp archive as root, but extract its contents as ubuntu.
 RUN --mount=type=bind,source=sysroots/${SDK_FILE},target=sdk.tar.zst \
-    tar --zstd -xf sdk.tar.zst --no-same-owner --exclude='*/.debug' sysroot
+    runuser -u ubuntu -- tar --zstd -xf - --no-same-owner --exclude='*/.debug' sysroot < sdk.tar.zst
+USER ubuntu
 RUN --mount=type=bind,source=sdk/gtest.tar.gz,target=gtest.tar.gz \
     --mount=type=bind,source=sdk/ix.tar.gz,target=ix.tar.gz \
     mkdir -p deps/gtest deps/ix && tar xzf gtest.tar.gz -C deps/gtest --strip-components=1 && \
