@@ -79,7 +79,9 @@ builder submodule use:
 ```
 
 The import streams the target sysroot into the builder's local
-`sysroots/sysroot.tar.zst` and writes its SHA-256 checksum. It
+`sysroots/sysroot.tar.zst` and writes its SHA-256 checksum. The progress bar
+on stderr estimates completion from uncompressed bytes processed on the SDK
+host and reaches 100% once both files are in place. The import
 preserves hard links, symbolic links and case, including nested libraries
 and headers. The target sudo executable is
 omitted because it is unnecessary for compilation and may be unreadable
